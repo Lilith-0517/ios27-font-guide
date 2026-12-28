@@ -206,11 +206,20 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 
 * **方式一：白衣「全局字体」App（省事）**
   * 不用手动填路径，把 `PingFangUI.ttc`、`SFUI.ttf`、`ADTNumeric.ttc` 放同一个文件夹一起勾选导入即可（来源：公众号「白衣的美化」）。
-* **方式二：Lara（需要手动填路径）**
-  * **锁屏路径**：`/System/Library/Fonts/Core/ADTNumeric.ttc`
-  * **英数路径**：`/System/Library/Fonts/Core/SFUI.ttf`（与锁屏同目录）
-  * **全局字体路径**：`/System/Library/PrivateFrameworks/FontServices.framework/CorePrivate/PingFangUI.ttc`
-  * *(区分提醒：上面两个是手机端 **iOS** 的目标路径；在 **macOS** 电脑上提取原版母版时，位置是 `/System/Library/Fonts/ADTNumeric.ttc` 和 `/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc`，别搞混。)*
+* **方式二：Lara（需要手动填路径，点代码块右上角一键复制）**
+  * **锁屏路径**：
+    ```text
+    /System/Library/Fonts/Core/ADTNumeric.ttc
+    ```
+  * **英数路径**（与锁屏同目录）：
+    ```text
+    /System/Library/Fonts/Core/SFUI.ttf
+    ```
+  * **全局字体路径**：
+    ```text
+    /System/Library/PrivateFrameworks/FontServices.framework/CorePrivate/PingFangUI.ttc
+    ```
+  * *(区分提醒：上面三个是手机端 **iOS** 的目标路径；在 **macOS** 电脑上提取原版母版时，位置是 `/System/Library/Fonts/ADTNumeric.ttc` 和 `/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc`，别搞混。)*
 
 ### 2. Lara 菜单入口速查
 
