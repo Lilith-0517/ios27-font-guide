@@ -18,7 +18,7 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 | 文件名 | 负责范围 | 原版特征（macOS / iOS 参考） | 实测成品体积 |
 |---|---|---|---|
 | `PingFangUI.ttc` | 中文、日文假名/汉字、中文标点 | `ttcf v2.0`，`UPM = 1028`，中文宽 `1000` | ~15.7 MB |
-| `SFUI.ttf` | 英文、数字、西文符号 | 真 TrueType（`0x00010000` / `glyf`），`UPM = 2048` | **50.3 KB** |
+| `SFUI.ttf` | 英文、数字、西文符号 | 真 TrueType（`0x00010000` / `glyf`），`UPM = 2048`，含 `fvar` 4 轴 / 46 `.SFUI-*` 实例 | **~47 KB** |
 | `ADTNumeric.ttc` | 锁屏时间（含单行小时间） | `ttcf v2.0`，12 子字体，`fvar` 可变字重（1,053 实例） | **3.22 MB** |
 
 ---
@@ -29,10 +29,11 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 
 1. **看字库覆盖（经常刷日推必查）**
    - 很多「简繁中文字库」虽然有中文 `据`，但缺日文独有新字体汉字（实测缺：`拠 図 気 読 駅 辺 発 働`），在实际应用中会变 `⊠` 方框。
-   - **推荐的 3 款开源圆体**（均已在 macOS CoreText 校验简繁日字符覆盖全、`UPM = 1000`、免费 OFL 授权；其中**仅源泉圆体 v2 TW 完成了 iPhone 真机实测**）：
-     - **资源圆体 CN**（[CyanoHao/Resource-Han-Rounded](https://github.com/CyanoHao/Resource-Han-Rounded)）：`31,032` 字，`.ttf`，大陆简体字形习惯，干净耐看（仅做桌面字库校验，未真机实测）。
-     - **源泉圆体 v2 TW**（[ButTaiwan/gensen-font](https://github.com/ButTaiwan/gensen-font)）：`37,634` 字，`.otf`，字数多、圆角细腻（**已真机实测**）；但 `TW` 版默认**标点上下居中**，且个别字（`骨/直/角/這`）偏港台写法。
-     - **小赖字体**（[lxgw/kose-font](https://github.com/lxgw/kose-font)）：`44,917` 字，`.ttf`，偏可爱手写风（仅做桌面字库校验，未真机实测）。
+   - **推荐的开源字体**（均已在 macOS CoreText 校验简繁日字符覆盖全、`UPM = 1000`；其中 **源泉圆体 v2 TW** 与 **漓雨手书** 已完成 iPhone 真机实测）：
+     - **源泉圆体 v2 TW**（[ButTaiwan/gensen-font](https://github.com/ButTaiwan/gensen-font)）：`37,634` 字，`.otf`，圆角细腻（**已真机实测**）；`TW` 版默认**标点上下居中**，且个别字偏港台写法。
+     - **漓雨手书**（[InkPantherType/LiyuShoushu](https://github.com/InkPantherType/LiyuShoushu)）：`18,828` 字，`.ttf`，成熟潇洒手写/行楷风、英数带衬线小脚（**已纯手机网页工具真机实测**）。
+     - **资源圆体 CN**（[CyanoHao/Resource-Han-Rounded](https://github.com/CyanoHao/Resource-Han-Rounded)）：`31,032` 字，`.ttf`，大陆简体字形习惯（仅桌面字库校验，未真机实测）。
+     - **小赖字体**（[lxgw/kose-font](https://github.com/lxgw/kose-font)）：`44,917` 字，`.ttf`，偏可爱手写风（仅桌面字库校验，未真机实测）。
 2. **看原生 `UPM`（网格基准）**
    - 原生 `UPM = 1000` 的字体直接转 `PingFangUI.ttc` 间距最接近苹果原版 `1028`（仅差 2.7%）。
    - 如果源字体是 `UPM = 2048`（很多中文 `.ttf` 是这样），转出来会触发 **2 倍大间距**（见第三节）。
@@ -107,8 +108,8 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 - **方案 A（保持源字体英数字形，单字重）**：
   1. 用 Apple CoreText 读取源字体的 `CGPath` 轮廓，只保留 **ASCII + Latin-1 + 常用符号**（共 ~236 个字符）。
   2. 将三次贝塞尔曲线（`CFF`）细分转为二次贝塞尔（`glyf`），**反转轮廓绕向**（PostScript CCW → TrueType CW）。
-  3. 缩放到 **`UPM = 2048`**，写标准 10 表 TrueType `.ttf`（`0x00010000`），重算整文件校验和 `0xB1B0AFBA`。
-  4. 成品体积仅 **~50 KB**，导入一次通过：
+  3. 缩放到 **`UPM = 2048`**，写 11 表 TrueType `.ttf`（`0x00010000`）：**必须保留 `fvar`（4 轴 `opsz/GRAD/YAXS/wght`、46 个 `.SFUI-*` 字重实例）和 `System Font` / `.SFUI-Regular` 名称表**，否则 iOS 27 系统界面会跳过自定义字形并回退到细体苹方英数！重算整文件校验和 `0xB1B0AFBA`。
+  4. **直接用手机网页工具 [iOS 27 字体工具箱](https://lilith-0517.github.io/ios27-font-guide/)「英数生成」页即可一键产出（~47 KB，已内置 `fvar` 46 实例与 `GDEF` 异常表剥离，真机实测通过）**；桌面端参考脚本：
      ```bash
      swift scripts/otf_subset_to_ttf.swift GenSenRounded2TW-R.otf SFUI.ttf
      ```
@@ -168,7 +169,8 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 | 部分日文汉字出现 `⊠` 方框 | 简繁字库缺日文新字体（`拠図気読駅辺発働`） | 换资源圆体 CN / 源泉圆体 v2 / 小赖字体 |
 | 标点改完了 Mac 对、手机仍居中 | 只改了 `GPOS kern`，iOS 中文忽略了 | 用 `scripts/patch_cff_punct.py` 直接改 `CFF` 轮廓 + `hmtx` |
 | `，。` 后面空隙比一个字还大 | 全角宽 `1000` + 前后字边留白 | 用 `mid` 参数（`，/、=760`，`。=800`，括号 `655–743`） |
-| 在白衣「全局字体」App 中提示「部分字体未能应用：`SFUI.ttf`」 | 假 TTF（`CFF` 改后缀）或塞满汉字体积太大 | 用 `scripts/otf_subset_to_ttf.swift` 抽纯英数转真 TTF |
+| 在白衣「全局字体」App 中提示「部分字体未能应用：`SFUI.ttf`」 | 假 TTF（`CFF` 改后缀）或塞满汉字体积太大 | 用网页工具「英数生成」页抽纯英数转真 TTF |
+| 英数导入无报错，但系统粗体消失、仍显示细体无衬线（像苹方英文） | 精简版 `SFUI.ttf` 缺少 `fvar`（4 轴 / 46 实例）或 `name` 表不是 `System Font` / `.SFUI-Regular` | 刷新网页工具重新生成 `SFUI.ttf`（已内置 `fvar` 与 `.SFUI-*` 名称表） |
 | 锁屏时间变成 `[?][?][?][?][?]` | 缺 `fvar`/`gvar` 或误用了旧 `ADTTime.ttc` 模板 | 用 `scripts/patch_adtnumeric.py` 在原版 3.4 MB `ADTNumeric.ttc` 上换芯 |
 | 锁屏时间里 `3`、`8` 变空白消失（电脑端预览校验时出现） | `maxp.maxPoints / maxContours` 溢出 | 同步重算更新 `maxp` |
 | 改完后系统「粗体文本」无效 | 只传了常规体 `R`（全局统配）或静态 `SFUI.ttf` | 中文改用 `R + M/B` 粗细分离；英数改用 `SFNSRounded.ttf` |
@@ -193,6 +195,7 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
   * 不用手动填路径，把 `PingFangUI.ttc`、`SFUI.ttf`、`ADTNumeric.ttc` 放同一个文件夹一起勾选导入即可（来源：公众号「白衣的美化」）。
 * **方式二：Lara（需要手动填路径）**
   * **锁屏路径**：`/System/Library/Fonts/Core/ADTNumeric.ttc`
+  * **英数路径**：`/System/Library/Fonts/Core/SFUI.ttf`（与锁屏同目录）
   * **全局字体路径**：`/System/Library/PrivateFrameworks/FontServices.framework/CorePrivate/PingFangUI.ttc`
   * *(区分提醒：上面两个是手机端 **iOS** 的目标路径；在 **macOS** 电脑上提取原版母版时，位置是 `/System/Library/Fonts/ADTNumeric.ttc` 和 `/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc`，别搞混。)*
 
