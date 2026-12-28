@@ -167,9 +167,9 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 | 部分日文汉字出现 `⊠` 方框 | 简繁字库缺日文新字体（`拠図気読駅辺発働`） | 换资源圆体 CN / 源泉圆体 v2 / 小赖字体 |
 | 标点改完了 Mac 对、手机仍居中 | 只改了 `GPOS kern`，iOS 中文忽略了 | 用 `scripts/patch_cff_punct.py` 直接改 `CFF` 轮廓 + `hmtx` |
 | `，。` 后面空隙比一个字还大 | 全角宽 `1000` + 前后字边留白 | 用 `mid` 参数（`，/、=760`，`。=800`，括号 `655–743`） |
-| 提示「部分字体未能应用：`SFUI.ttf`」 | 假 TTF（`CFF` 改后缀）或塞满汉字体积太大 | 用 `scripts/otf_subset_to_ttf.swift` 抽纯英数转真 TTF |
+| 在白衣「全局字体」App 中提示「部分字体未能应用：`SFUI.ttf`」 | 假 TTF（`CFF` 改后缀）或塞满汉字体积太大 | 用 `scripts/otf_subset_to_ttf.swift` 抽纯英数转真 TTF |
 | 锁屏时间变成 `[?][?][?][?][?]` | 缺 `fvar`/`gvar` 或误用了旧 `ADTTime.ttc` 模板 | 用 `scripts/patch_adtnumeric.py` 在原版 3.4 MB `ADTNumeric.ttc` 上换芯 |
-| 锁屏时间里 `3`、`8` 变空白消失 | `maxp.maxPoints / maxContours` 溢出 | 同步重算更新 `maxp` |
+| 锁屏时间里 `3`、`8` 变空白消失（电脑端预览校验时出现） | `maxp.maxPoints / maxContours` 溢出 | 同步重算更新 `maxp` |
 | 改完后系统「粗体文本」无效 | 只传了常规体 `R`（全局统配）或静态 `SFUI.ttf` | 中文改用 `R + M/B` 粗细分离；英数改用 `SFNSRounded.ttf` |
 
 ---
