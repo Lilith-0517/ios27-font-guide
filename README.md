@@ -56,7 +56,7 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
    - 输出格式：**`TTC`**
 3. 点 `START` 导出 `PingFangUI.ttc`。
 
-### 必知 3 大坑与修法
+### 必知 4 大坑与修法
 
 #### 坑 1：中文字间距拉宽约 2 倍
 - **原因**：源字体 `UPM = 2048`，而苹果原版 `PingFangUI.ttc` 是 `UPM = 1028`（`2048 ÷ 1028 = 1.992`）。网站默认沿用 `2048` 网格，导致 iOS 按原版基准算前进宽度时刚好翻倍；网页里的「字体行距」只调上下行高，调不了左右字距。
@@ -86,6 +86,18 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
     python3 scripts/tighten_punct_ttc.py PingFangUI-1028.ttc PingFangUI-1028-punct.ttc
     ```
   > 注：`patch_cff_punct.py` 和 `tighten_punct_ttc.py` 内置的是对应字体的 GID，换其他源字体时请先核对一下新字体的 `cmap` 编号。
+
+#### 坑 4：多次切换 `PingFangUI.ttc` 后，主屏已有中文和底部「搜索」胶囊卡死在旧字体
+- **现象**：切换 2 次以上不同的自定义 `PingFangUI.ttc` 后，App 内、状态栏、日历图标里的「周一」以及新建文件夹名称都正常显示当前新字体，但主屏已有的中文图标名和底部「搜索」胶囊仍卡死在旧自定义字体上（且常按默认/偏小字号与偏大/粗体分两档锁定）；注销、重启、改字号、开关粗体、切换语言均无法清除；「一键恢复」可正常回到原版苹方，但只要再套用任意自定义 TTC 又会立刻跳回旧字体。
+- **原因**：SpringBoard 通过 `SBIconLabelImageCache` / `PosterLegibilityKit` / `BSUIMappedImageCache`，把主屏渲染过的文字标签以 `.cpbitmap` 位图持久化保存在 `/var/mobile/Library/Caches/MappedImageCache/` 下。现有工具（白衣「全局字体」、`lara-f2`）的清缓存只 `kill` 了 `fontd` / `fontservicesd` / `fontd2`，未删除这些磁盘目录；而 `ifont.sign.lc` 生成的不同自定义 TTC 容易算出相同的度量哈希与缓存键，导致跨字体、跨重启直接命中旧 `.cpbitmap`。
+- **修法（`iPhone 17 Pro / iOS 27.2.1` 真机实测有效）**：
+  1. 在 `Lara` 中完成漏洞利用与 **SBX 沙盒逃逸**，打开内置文件管理器进入 `/var/mobile/Library/Caches/MappedImageCache/`。
+  2. **仅删除**以下前缀开头的子目录（**不要删**同级的 `Wallpaper`、`ComplicationSnapshotServiceDefaultCache` 等其他缓存）：
+     - `com.apple.springboard-ContentCache_*`
+     - `com.apple.springboard-LegibilityCache_*`
+     - `PosterLegibilityKit-*`（如有）
+  3. 回到首页执行 **注销设备（Respring）**，主屏全部旧图标名与底部「搜索」胶囊即刻刷新为当前新字体。
+  > 已向上游提交功能追踪：[Ping-2o/lara-f2#190](https://github.com/Ping-2o/lara-f2/issues/190)。
 
 #### 标点间距黄金参数表（`UPM = 1000`）
 | 档位 | `，` / `、` / `；` / `：` / `！` 宽 | `。` 宽 | `？` 宽 | 括号 `（）「」【】『』〈〉〔〕` | 观感 |
@@ -174,6 +186,7 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 | 锁屏时间变成 `[?][?][?][?][?]` | 缺 `fvar`/`gvar` 或误用了旧 `ADTTime.ttc` 模板 | 用 `scripts/patch_adtnumeric.py` 在原版 3.4 MB `ADTNumeric.ttc` 上换芯 |
 | 锁屏时间里 `3`、`8` 变空白消失（电脑端预览校验时出现） | `maxp.maxPoints / maxContours` 溢出 | 同步重算更新 `maxp` |
 | 改完后系统「粗体文本」无效 | 只传了常规体 `R`（全局统配）或静态 `SFUI.ttf` | 中文改用 `R + M/B` 粗细分离；英数改用 `SFNSRounded.ttf` |
+| 多次切换 `PingFangUI.ttc` 后，主屏旧图标名与底部「搜索」胶囊卡死在旧字体（App 内和新建文件夹正常） | SpringBoard 磁盘持久化 `.cpbitmap` 缓存撞键，重启与只杀 `fontd` 均无法清除 | 沙盒逃逸后删除 `/var/mobile/Library/Caches/MappedImageCache/` 下的 `com.apple.springboard-ContentCache_*`、`com.apple.springboard-LegibilityCache_*`（及 `PosterLegibilityKit-*`）并注销（详见第三节坑 4） |
 
 ---
 
@@ -206,7 +219,8 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 | 步骤 | Lara 菜单位置 | 对应文件 / 动作 |
 |---|---|---|
 | 1 | **调整 → 系统 → 自定义覆盖** | 分别填入上面三个路径，依次导入锁屏 **`ADTNumeric.ttc`**、英数 **`SFUI.ttf`** 与中文全局 **`PingFangUI.ttc`** |
-| 2 | 回到首页 **「操作 → 注销设备」** | 刷新桌面与系统界面，使字体生效 |
+| 2 | **内置文件管理器**（仅在多次换中文包后主屏残留旧字体时需要） | 需先完成 SBX 沙盒逃逸，进入 `/var/mobile/Library/Caches/MappedImageCache/`，只删除 `com.apple.springboard-ContentCache_*`、`com.apple.springboard-LegibilityCache_*`（及 `PosterLegibilityKit-*`） |
+| 3 | 回到首页 **「操作 → 注销设备」** | 刷新桌面与系统界面，使字体生效 |
 
 > [!TIP]
 > 实测（`iPhone 17 Pro / iOS 27.2.1`）：**`调整 → 用户界面 → 字体覆盖`** 页面在多个 Lara 版本中都容易卡死崩溃，直接全部走 **`自定义覆盖`** 填路径更稳。
