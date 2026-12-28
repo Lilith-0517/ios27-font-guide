@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iOS 27 字体工具箱</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="dot"></span>iOS 27 字体工具箱</h1>
+    <p>纯本地浏览器处理 · 字体不会上传到任何服务器</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="pf">中文修正<small>PingFangUI.ttc</small></button>
+    <button class="tab" data-tab="sfui">英数生成<small>SFUI.ttf</small></button>
+    <button class="tab" data-tab="adt">锁屏换芯<small>ADTNumeric.ttc</small></button>
+  </div>
+
+  <!-- Tab 1: PingFangUI.ttc -->
+  <section class="panel active" id="panel-pf">
+    <div class="card">
+      <h2>上传已转换的 PingFangUI.ttc</h2>
+      <p class="hint" style="margin-bottom:10px">先用 <a href="https://ifont.sign.lc/" target="_blank" rel="noopener">ifont.sign.lc</a>（选 iOS 18-26 + TTC）转好中文包，再传到这里修正 UPM 与标点位置/间距。</p>
+      <label class="picker" id="pf-pick">
+        <input type="file" id="pf-file" accept=".ttc,.ttf,.otf">
+        <div class="p-title">选择 PingFangUI.ttc</div>
+        <div class="p-sub" id="pf-name">支持 TrueType (glyf) 与 OTF (CFF)</div>
+      </label>
+      <div class="meta" id="pf-meta"></div>
+
+      <div class="field">
+        <span class="field-label">标点位置</span>
+        <div class="seg" id="pf-align">
+          <button data-val="cn" class="active">大陆左下（自动）</button>
+          <button data-val="keep">保持原位</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">标点宽度（绕开 iOS 忽略 GPOS kern）</span>
+        <div class="seg" id="pf-width">
+          <button data-val="keep">保持原宽</button>
+          <button data-val="wide">wide 1000</button>
+          <button data-val="mid" class="active">mid 约1字</button>
+          <button data-val="tight">tight 紧凑</button>
+        </div>
+      </div>
+
+      <label class="check-row">
+        <span>缩放 UPM → 1028（修复 2 倍大间距，仅 TTF）</span>
+        <input type="checkbox" id="pf-scale">
+      </label>
+
+      <button class="btn" id="pf-run" disabled style="margin-top:10px">开始修正</button>
+      <button class="btn btn-secondary" id="pf-dl" style="display:none">下载 PingFangUI.ttc</button>
+      <div class="log" id="pf-log"></div>
+    </div>
+  </section>
+
+  <!-- Tab 2: SFUI.ttf -->
+  <section class="panel" id="panel-sfui">
+    <div class="card">
+      <h2>从任意字体生成纯英数 SFUI.ttf</h2>
+      <p class="hint" style="margin-bottom:10px">自动去掉全部汉字，只留约 236 个英文/数字/常用符号，并转为 <b>真 TrueType (.ttf, glyf, UPM=2048)</b>，约 50 KB。</p>
+      <label class="picker" id="sfui-pick">
+        <input type="file" id="sfui-file" accept=".otf,.ttf,.ttc">
+        <div class="p-title">选择源字体（.otf / .ttf / .ttc）</div>
+        <div class="p-sub" id="sfui-name">直接选你喜欢的字体源文件即可</div>
+      </label>
+      <button class="btn" id="sfui-run" disabled>生成 SFUI.ttf</button>
+      <button class="btn btn-secondary" id="sfui-dl" style="display:none">下载 SFUI.ttf</button>
+      <div class="log" id="sfui-log"></div>
+    </div>
+  </section>
+
+  <!-- Tab 3: ADTNumeric.ttc -->
+  <section class="panel" id="panel-adt">
+    <div class="notice">
+      <strong>免责声明与版权提示：</strong>为避免侵权，本站<strong>不提供也不托管</strong>任何苹果原版系统字体文件。制作锁屏时间字体需<strong>自备苹果原版 <code>ADTNumeric.ttc</code> 母版</strong>（建议在手机「文件」中留存一份长期复用）。
+    </div>
+    <div class="card">
+      <h2>原版母版微创换芯</h2>
+      <label class="picker" id="adt-apple-pick">
+        <input type="file" id="adt-apple-file" accept=".ttc">
+        <div class="p-title">① 选择苹果原版 ADTNumeric.ttc 母版</div>
+        <div class="p-sub" id="adt-apple-name">含 12 个子字体与 fvar/gvar 可变表</div>
+      </label>
+      <div class="meta" id="adt-meta"></div>
+
+      <label class="picker" id="adt-sfui-pick">
+        <input type="file" id="adt-sfui-file" accept=".ttf">
+        <div class="p-title">② 选择上一步生成的 SFUI.ttf</div>
+        <div class="p-sub" id="adt-sfui-name">真 TrueType 格式，UPM=2048</div>
+      </label>
+
+      <button class="btn" id="adt-run" disabled>生成 ADTNumeric.ttc</button>
+      <button class="btn btn-secondary" id="adt-dl" style="display:none">下载 ADTNumeric.ttc</button>
+      <div class="log" id="adt-log"></div>
+    </div>
+  </section>
+
+  <div class="card">
+    <h2>配套链接</h2>
+    <div class="links">
+      <a href="https://ifont.sign.lc/" target="_blank" rel="noopener">ifont.sign.lc <span>中文 PingFangUI.ttc 转换</span></a>
+      <a href="https://github.com/Lilith-0517/ios27-font-guide" target="_blank" rel="noopener">完整图文指南与脚本 <span>GitHub 仓库</span></a>
+    </div>
+  </div>
+
+  <footer>
+    测试：Lilith · 作者：Gemini<br>
+    所有字体解析与重写均在本地浏览器内存完成，不上传、不存储任何文件。<br>
+    本站不提供苹果原版系统字体，使用自定义字体需自备合法母版并自行承担风险。
+  </footer>
+</div>
+
+<script src="lib/opentype.min.js"></script>
+<script src="lib/bin.js"></script>
+<script src="lib/pingfang.js"></script>
+<script src="lib/sfui.js"></script>
+<script src="lib/adtnumeric.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

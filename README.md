@@ -1,5 +1,6 @@
 # iOS 27 全局字体定制完整流程指南
 
+> **手机网页版工具**：**[https://lilith-0517.github.io/ios27-font-guide/](https://lilith-0517.github.io/ios27-font-guide/)**（纯本地浏览器处理，免开电脑！）  
 > **测试**：Lilith  
 > **作者**：Gemini  
 > **更新日期**：2026-12-28
