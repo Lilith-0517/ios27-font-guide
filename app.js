@@ -13,6 +13,23 @@
     return file.arrayBuffer().then(ab => new Uint8Array(ab));
   }
 
+  function assertFontMagic(bytes, kind) {
+    if (!bytes || bytes.length < 12) throw new Error('文件太小，不是有效的字体文件');
+    const sig = window.FontBin.u32(bytes, 0);
+    const isTTC = sig === 0x74746366;
+    const isTTF = sig === 0x00010000 || sig === 0x74727565;
+    const isOTF = sig === 0x4F54544F || sig === 0x74797031;
+    if (kind === 'ttf' && !isTTF) {
+      throw new Error('需要真 TrueType 格式的 SFUI.ttf（请先在「英数生成」页生成）');
+    }
+    if (kind === 'ttc' && !isTTC) {
+      throw new Error('这不是 .ttc 字体集合文件（请选择苹果原版 ADTNumeric.ttc）');
+    }
+    if (!isTTC && !isTTF && !isOTF) {
+      throw new Error('不是有效的字体文件（仅支持 .ttf / .otf / .ttc）');
+    }
+  }
+
   function showLog(el, lines, isErr) {
     el.className = 'log show' + (isErr ? ' err' : '');
     el.textContent = Array.isArray(lines) ? lines.join('\n') : String(lines);
@@ -69,6 +86,7 @@
     $('pf-pick').classList.add('has-file');
     try {
       pfBytes = await readFileBytes(f);
+      assertFontMagic(pfBytes, 'any');
       const info = window.PingFangTool.inspectPingFang(pfBytes);
       $('pf-meta').className = 'meta show';
       $('pf-meta').innerHTML =
@@ -124,6 +142,7 @@
     $('sfui-pick').classList.add('has-file');
     try {
       sfuiSrcBytes = await readFileBytes(f);
+      assertFontMagic(sfuiSrcBytes, 'any');
       $('sfui-run').disabled = false;
       $('sfui-log').className = 'log';
     } catch (err) {
@@ -172,6 +191,7 @@
     $('adt-apple-pick').classList.add('has-file');
     try {
       adtAppleBytes = await readFileBytes(f);
+      assertFontMagic(adtAppleBytes, 'ttc');
       const info = window.ADTNumericTool.inspectADT(adtAppleBytes);
       $('adt-meta').className = 'meta show';
       $('adt-meta').innerHTML =
@@ -194,6 +214,7 @@
     $('adt-sfui-pick').classList.add('has-file');
     try {
       adtSfuiBytes = await readFileBytes(f);
+      assertFontMagic(adtSfuiBytes, 'ttf');
       $('adt-log').className = 'log';
     } catch (err) {
       adtSfuiBytes = null;
