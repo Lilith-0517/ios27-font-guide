@@ -1,6 +1,6 @@
 # iOS 27 全局字体定制完整流程指南
 
-> **手机网页版工具**：**[https://lilith-0517.github.io/ios27-font-guide/](https://lilith-0517.github.io/ios27-font-guide/)**（纯本地浏览器处理，免开电脑！）  
+> **手机网页版工具**：**[https://lilith-0517.github.io/ios27-font-guide/](https://lilith-0517.github.io/ios27-font-guide/)**（纯本地浏览器处理，免开电脑）  
 > **测试**：Lilith  
 > **作者**：Gemini  
 > **更新日期**：2026-12-28
@@ -8,6 +8,21 @@
 > **适用场景**：把自定义圆体/中文字体做成完整的三件套（**中文 + 英数 + 锁屏时间**），解决缺字、2 倍大间距、标点位置偏高/过宽、英数无法应用、锁屏变 `[?]` 等所有常见问题。
 >
 > **实测环境**：`iPhone 17 Pro / iOS 27.2.1`（2026-12-27 ~ 2026-12-28 完整排坑记录）。
+
+---
+
+## 目录
+
+- [一、先搞清三个文件各管什么](#一先搞清三个文件各管什么)
+- [二、第 0 步：挑源字体的 4 个避坑标准](#二第-0-步挑源字体的-4-个避坑标准)
+- [三、中文全局字体 `PingFangUI.ttc` 完整流程](#三中文全局字体-pingfanguittc-完整流程)（含 [4 大坑与修法](#必知-4-大坑与修法)）
+- [四、英数全局字体 `SFUI.ttf` 完整流程](#四英数全局字体-sfuittf-完整流程)
+- [五、锁屏时间 `ADTNumeric.ttc` 完整流程](#五锁屏时间-adtnumericttc-完整流程)
+- [六、打包验收清单（每次改完必跑）](#六打包验收清单每次改完必跑)
+- [七、排错速查表](#七排错速查表)
+- [八、常用在线转换工具汇总](#八常用在线转换工具汇总)
+- [九、两种导入方式、iOS 路径与 Lara 入口速查](#九两种导入方式ios-路径与-lara-入口速查)
+- [十、仓库脚本一览（零第三方依赖）](#十仓库脚本一览零第三方依赖)
 
 ---
 
@@ -120,7 +135,7 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 - **方案 A（保持源字体英数字形，单字重）**：
   1. 用 Apple CoreText 读取源字体的 `CGPath` 轮廓，只保留 **ASCII + Latin-1 + 常用符号**（共 ~236 个字符）。
   2. 将三次贝塞尔曲线（`CFF`）细分转为二次贝塞尔（`glyf`），**反转轮廓绕向**（PostScript CCW → TrueType CW）。
-  3. 缩放到 **`UPM = 2048`**，写 11 表 TrueType `.ttf`（`0x00010000`）：**必须保留 `fvar`（4 轴 `opsz/GRAD/YAXS/wght`、46 个 `.SFUI-*` 字重实例）和 `System Font` / `.SFUI-Regular` 名称表**，否则 iOS 27 系统界面会跳过自定义字形并回退到细体苹方英数！重算整文件校验和 `0xB1B0AFBA`。
+  3. 缩放到 **`UPM = 2048`**，写 11 表 TrueType `.ttf`（`0x00010000`）：**必须保留 `fvar`（4 轴 `opsz/GRAD/YAXS/wght`、46 个 `.SFUI-*` 字重实例）和 `System Font` / `.SFUI-Regular` 名称表**，否则 iOS 27 系统界面会跳过自定义字形并回退到细体苹方英数；重算整文件校验和 `0xB1B0AFBA`。
   4. **直接用手机网页工具 [iOS 27 字体工具箱](https://lilith-0517.github.io/ios27-font-guide/)「英数生成」页即可一键产出（~47 KB，已内置 `fvar` 46 实例与 `GDEF` 异常表剥离，真机实测通过）**；桌面端参考脚本：
      ```bash
      swift scripts/otf_subset_to_ttf.swift GenSenRounded2TW-R.otf SFUI.ttf
@@ -141,7 +156,7 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 2. **其他所有系统表一个字节不动**（`fvar`、`STAT`、`HVAR`、`MVAR`、`VVAR`、`GDEF`、`GPOS`、`GSUB`、`meta`、`name`、`post`、`OS/2`、`cmap`、`vhea`、`vmtx`、`avar`）。
 3. 遍历全部 12 个子字体，只从 `cmap` 找到 **`0–9` 和 `:`** 共 11 个槽位，替换成 `SFUI.ttf` 里的 TrueType 轮廓，并同步更新 `hmtx`。
 4. **必做 1 — 清空 `gvar` 旧偏移**：把这 11 个被替换 GID 对应的 `gvar` 变形数据清空（`offset[gid+1] = offset[gid]`），保留其余字形偏移不动，防止新旧点数冲突。
-5. **必做 2 — 更新 `maxp.maxPoints` 与 `maxp.maxContours`**：否则点数多一点的字（实测 `.NewYorkSoftNumeric-Light` 的 **`3` 和 `8`**）会被 CoreText 直接吞掉变空白！
+5. **必做 2 — 更新 `maxp.maxPoints` 与 `maxp.maxContours`**：否则点数多一点的字（实测 `.NewYorkSoftNumeric-Light` 的 **`3` 和 `8`**）会被 CoreText 直接吞掉变空白。
 6. **必做 3 — `loca` 升为 long 格式（`indexToLocFormat = 1`）**，防止新轮廓变长后短偏移溢出。
 7. 重算每个表和整文件校验和（`0xB1B0AFBA`），导出为 `ADTNumeric.ttc`：
    ```bash
@@ -253,4 +268,4 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 
 > [!TIP]
 > 以后想一键换全新一套字体，按这个固定顺序走就行：
-> **① 挑好 `UPM=1000` 全字库源字体 → ② `ifont.sign.lc` 转 `PingFangUI.ttc` → ③ 跑 `scripts/patch_cff_punct.py`（用 `mid` 档） → ④ 跑 `scripts/otf_subset_to_ttf.swift` 出 `SFUI.ttf` → ⑤ 跑 `scripts/patch_adtnumeric.py` 出 `ADTNumeric.ttc` → ⑥ 三个文件放同一文件夹一起导入注销！**
+> **① 挑好 `UPM=1000` 全字库源字体 → ② `ifont.sign.lc` 转 `PingFangUI.ttc` → ③ 跑 `scripts/patch_cff_punct.py`（用 `mid` 档） → ④ 跑 `scripts/otf_subset_to_ttf.swift` 出 `SFUI.ttf` → ⑤ 跑 `scripts/patch_adtnumeric.py` 出 `ADTNumeric.ttc` → ⑥ 三个文件放同一文件夹一起导入注销。**
