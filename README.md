@@ -26,10 +26,10 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 
 1. **看字库覆盖（经常刷日推必查）**
    - 很多「简繁中文字库」虽然有中文 `据`，但缺日文独有新字体汉字（实测缺：`拠 図 気 読 駅 辺 発 働`），在实际应用中会变 `⊠` 方框。
-   - **已实测简繁日全覆盖的 3 款开源圆体**（`UPM` 全是 `1000`，免费 OFL 授权）：
-     - **资源圆体 CN**（[CyanoHao/Resource-Han-Rounded](https://github.com/CyanoHao/Resource-Han-Rounded)）：`31,032` 字，`.ttf`，大陆简体字形习惯，干净耐看。
-     - **源泉圆体 v2 TW**（[ButTaiwan/gensen-font](https://github.com/ButTaiwan/gensen-font)）：`37,634` 字，`.otf`，字数多、圆角细腻；但 `TW` 版默认**标点上下居中**，且个别字（`骨/直/角/這`）偏港台写法。
-     - **小赖字体**（[lxgw/kose-font](https://github.com/lxgw/kose-font)）：`44,917` 字，`.ttf`，偏可爱手写风。
+   - **推荐的 3 款开源圆体**（均已在 macOS CoreText 校验简繁日字符覆盖全、`UPM = 1000`、免费 OFL 授权；其中**仅源泉圆体 v2 TW 完成了 iPhone 真机实测**）：
+     - **资源圆体 CN**（[CyanoHao/Resource-Han-Rounded](https://github.com/CyanoHao/Resource-Han-Rounded)）：`31,032` 字，`.ttf`，大陆简体字形习惯，干净耐看（仅做桌面字库校验，未真机实测）。
+     - **源泉圆体 v2 TW**（[ButTaiwan/gensen-font](https://github.com/ButTaiwan/gensen-font)）：`37,634` 字，`.otf`，字数多、圆角细腻（**已真机实测**）；但 `TW` 版默认**标点上下居中**，且个别字（`骨/直/角/這`）偏港台写法。
+     - **小赖字体**（[lxgw/kose-font](https://github.com/lxgw/kose-font)）：`44,917` 字，`.ttf`，偏可爱手写风（仅做桌面字库校验，未真机实测）。
 2. **看原生 `UPM`（网格基准）**
    - 原生 `UPM = 1000` 的字体直接转 `PingFangUI.ttc` 间距最接近苹果原版 `1028`（仅差 2.7%）。
    - 如果源字体是 `UPM = 2048`（很多中文 `.ttf` 是这样），转出来会触发 **2 倍大间距**（见第三节）。
