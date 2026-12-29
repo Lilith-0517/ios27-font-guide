@@ -3,38 +3,40 @@
 > **手机网页版工具**：**[https://lilith-0517.github.io/ios27-font-guide/](https://lilith-0517.github.io/ios27-font-guide/)**（纯本地浏览器处理，免开电脑）  
 > **测试**：Lilith  
 > **作者**：Gemini  
-> **更新日期**：2026-12-28
+> **更新日期**：2026-12-29
 >
-> **适用场景**：把自定义圆体/中文字体做成完整的三件套（**中文 + 英数 + 锁屏时间**），解决缺字、2 倍大间距、标点位置偏高/过宽、英数无法应用、锁屏变 `[?]` 等所有常见问题。
+> **适用场景**：把自定义圆体/中文字体做成完整的四件套（**中文 + 英数 + 锁屏时间 + 状态栏电池**），解决缺字、2 倍大间距、标点位置偏高/过宽、英数无法应用、锁屏变 `[?]`、状态栏电池数字不变等所有常见问题。
 >
-> **实测环境**：`iPhone 17 Pro / iOS 27.2.1`（2026-12-27 ~ 2026-12-28 完整排坑记录）。
+> **实测环境**：`iPhone 17 Pro / iOS 27.2.1`（2026-12-27 ~ 2026-12-29 完整排坑记录）。
 
 ---
 
 ## 目录
 
-- [一、先搞清三个文件各管什么](#一先搞清三个文件各管什么)
+- [一、先搞清四个文件各管什么](#一先搞清四个文件各管什么)
 - [二、第 0 步：挑源字体的 4 个避坑标准](#二第-0-步挑源字体的-4-个避坑标准)
 - [三、中文全局字体 `PingFangUI.ttc` 完整流程](#三中文全局字体-pingfanguittc-完整流程)（含 [4 大坑与修法](#必知-4-大坑与修法)）
 - [四、英数全局字体 `SFUI.ttf` 完整流程](#四英数全局字体-sfuittf-完整流程)
 - [五、锁屏时间 `ADTNumeric.ttc` 完整流程](#五锁屏时间-adtnumericttc-完整流程)
-- [六、打包验收清单（每次改完必跑）](#六打包验收清单每次改完必跑)
-- [七、排错速查表](#七排错速查表)
-- [八、常用在线转换工具汇总](#八常用在线转换工具汇总)
-- [九、两种导入方式、iOS 路径与 Lara 入口速查](#九两种导入方式ios-路径与-lara-入口速查)
-- [十、仓库脚本一览（零第三方依赖）](#十仓库脚本一览零第三方依赖)
+- [六、状态栏电池字体 `SFProRoundedStatusBar.ttf` 完整流程](#六状态栏电池字体-sfproroundedstatusbarttf-完整流程)
+- [七、打包验收清单（每次改完必跑）](#七打包验收清单每次改完必跑)
+- [八、排错速查表](#八排错速查表)
+- [九、常用在线转换工具汇总](#九常用在线转换工具汇总)
+- [十、两种导入方式、iOS 路径与 Lara 入口速查](#十两种导入方式ios-路径与-lara-入口速查)
+- [十一、仓库脚本一览（零第三方依赖）](#十一仓库脚本一览零第三方依赖)
 
 ---
 
-## 一、先搞清三个文件各管什么
+## 一、先搞清四个文件各管什么
 
-iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺哪个哪块就不变：
+iOS 27 的界面文字由 **4 个彼此独立的系统字体文件** 负责，缺哪个哪块就不变：
 
 | 文件名 | 负责范围 | 原版特征（macOS / iOS 参考） | 实测成品体积 |
 |---|---|---|---|
 | `PingFangUI.ttc` | 中文、日文假名/汉字、中文标点 | `ttcf v2.0`，`UPM = 1028`，中文宽 `1000` | ~15.7 MB |
 | `SFUI.ttf` | 英文、数字、西文符号 | 真 TrueType（`0x00010000` / `glyf`），`UPM = 2048`，含 `fvar` 4 轴 / 46 `.SFUI-*` 实例 | **~47 KB** |
 | `ADTNumeric.ttc` | 锁屏时间（含单行小时间） | `ttcf v2.0`，12 子字体，`fvar` 可变字重（1,053 实例） | **3.22 MB** |
+| `SFProRoundedStatusBar.ttf` | 状态栏电池数字（`0–9`、`+`） | 真 TrueType（`0x00010000` / `glyf`），`UPM = 2048`，含 `fvar` 2 轴（`wght`/`wdth`）+ `gvar`（23 表） | **~80 KB** |
 
 ---
 
@@ -165,7 +167,35 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 
 ---
 
-## 六、打包验收清单（每次改完必跑）
+## 六、状态栏电池字体 `SFProRoundedStatusBar.ttf` 完整流程
+
+### 为什么改完 `SFUI.ttf` 状态栏电池数字不变
+iOS 27 把状态栏电池百分比数字独立到了 `UIKitCore.framework` 里的私有可变字体 `SFProRoundedStatusBar.ttf`（不在 `/System/Library/Fonts/` 下；实测 iOS 26.5 无此文件）。原版文件共 `88,412` 字节、`96` 个字形、`23` 张系统表，内置 `fvar` 双轴（`wght` 字重 `1–1000`、`wdth` 字宽 `60–100`）、`gvar`、`HVAR`，以及状态栏专用的 `A.sc–Z.sc` 小大写字母和 `5G UC/UW` 符号（`U+F798` / `U+F799`）。直接拿普通字体改名覆盖会导致字族名/可变轴不匹配或状态栏异常。
+
+### 稳妥做法：同样走「苹果原版微创换芯」
+1. **获取原版母版 `SFProRoundedStatusBar.ttf`**（二选一，保存一份即可长期复用）：
+   - **手机端（Lara）**：完成 SBX 沙盒逃逸后，用 Lara 内置文件管理器进入 `/System/Library/PrivateFrameworks/UIKitCore.framework/`，导出原版 `SFProRoundedStatusBar.ttf`。
+   - **电脑端（macOS）**：若装有 Xcode 的 iOS 27 Simulator 运行时，脚本会自动从挂载镜像中定位原版 `SFProRoundedStatusBar.ttf`。
+2. **微创替换 `0–9` 与 `+` 共 11 个槽位**：
+   - 保留原版全部 23 张系统表（`name`、`fvar`、`STAT`、`HVAR`、`MVAR`、`VVAR`、`GDEF`、`GPOS`、`GSUB`、`meta`、`post`、`OS/2`、`cmap`、`trak`、`vhea`、`vmtx`）以及 `A–Z`、`a–z`、`:`、`5G UC/UW` 等所有非电池字形不动。
+   - 仅把上一步生成的 `SFUI.ttf`（`UPM = 2048`）里的 `0–9` 与 `+`（对应原版 GID `54–63`、`67`；原版 `cmap` 本身不含 `%`）的 `glyf` 轮廓和 `hmtx` 字宽替换进去。
+   - **清空对应 11 个 GID 的 `gvar` 变形数据**，避免系统在粗体或三位数 `100` 压缩字宽时把苹果旧点位偏移套到新轮廓上导致变形/崩溃。
+   - 重算 `head`、`hhea`、`maxp`、`loca` 与整文件校验和（`0xB1B0AFBA`）。成品体积约 **79.8 KB**（81,700 字节），比原版（86.3 KB / 88,412 字节）更小，直接适配 Lara 覆盖。
+3. **生成方式（手机 / 电脑均可）**：
+   - **手机网页端**：打开 [iOS 27 字体工具箱](https://lilith-0517.github.io/ios27-font-guide/) 切到 **「电池换芯」** 页，依次选择原版 `SFProRoundedStatusBar.ttf` 母版与 `SFUI.ttf` 即可一键下载。
+   - **电脑命令行**：
+     ```bash
+     # macOS 已装 iOS 27 Simulator 运行时可自动找母版：
+     python3 scripts/patch_statusbar_battery.py SFUI.ttf SFProRoundedStatusBar.ttf
+     # 或手动指定从手机导出的原版母版：
+     python3 scripts/patch_statusbar_battery.py SFUI.ttf SFProRoundedStatusBar.ttf orig_SFProRoundedStatusBar.ttf
+     ```
+4. **通过 Lara 应用（`iPhone 17 Pro / iOS 27.2.1` 真机实测通过）**：
+   - 在 Lara 中进入 **调整 → 系统 → 自定义覆盖**，目标路径填写 `/System/Library/PrivateFrameworks/UIKitCore.framework/SFProRoundedStatusBar.ttf`，导入生成好的 `SFProRoundedStatusBar.ttf`，回首页执行 **注销设备（Respring）** 即刻生效。
+
+---
+
+## 七、打包验收清单（每次改完必跑）
 
 1. **校验整文件校验和**（必须等于 `0xb1b0afba`）：
    ```bash
@@ -180,15 +210,16 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 2. **用 macOS CoreText 检查能否加载全部子字体**：
    - `PingFangUI.ttc` → 应加载 `232` 个子字体
    - `ADTNumeric.ttc` → 应加载 `1,053` 个可变实例描述符
+   - `SFProRoundedStatusBar.ttf` → 应完整加载 `96` 个字形，且在 `wght=400/700/900`、`wdth=60/100` 下 `0–9`、`+` 均有有效路径、无重叠裁切
    - **一定要渲染一张 PNG 亲眼看**：重点看 `3 / 8` 有没有被 `maxp` 吞掉、标点有没有靠左下、有没有出现 `⊠`。
 3. **测试标点时必须关掉 GPOS 直画**（用 `CTFontDrawGlyphs`），否则 Mac 上看着对了、iOS 上可能根本没动。
 4. **手机导入前检查**：
-   - 三个文件放「文件」App 的同一个文件夹，名字严格叫 `PingFangUI.ttc`、`SFUI.ttf`、`ADTNumeric.ttc`（避免留旧的同名测试文件混选）。
-   - 如果之前导入过旧版，先删除旧条目再导入新版并注销（Respring）。
+   - 四个文件放「文件」App 的同一个文件夹，名字分别叫 `PingFangUI.ttc`、`SFUI.ttf`、`ADTNumeric.ttc`、`SFProRoundedStatusBar.ttf`（避免留旧的同名测试文件混选）。
+   - 覆盖新文件后回到 Lara 首页执行注销（Respring）。
 
 ---
 
-## 七、排错速查表
+## 八、排错速查表
 
 | 手机上看到的现象 | 真实原因 | 解决方式 |
 |---|---|---|
@@ -202,10 +233,11 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 | 锁屏时间里 `3`、`8` 变空白消失（电脑端预览校验时出现） | `maxp.maxPoints / maxContours` 溢出 | 同步重算更新 `maxp` |
 | 改完后系统「粗体文本」无效 | 只传了常规体 `R`（全局统配）或静态 `SFUI.ttf` | 中文改用 `R + M/B` 粗细分离；英数改用 `SFNSRounded.ttf` |
 | 多次切换 `PingFangUI.ttc` 后，主屏旧图标名与底部「搜索」胶囊卡死在旧字体（App 内和新建文件夹正常） | SpringBoard 磁盘持久化 `.cpbitmap` 缓存撞键，重启与只杀 `fontd` 均无法清除 | 沙盒逃逸后删除 `/var/mobile/Library/Caches/MappedImageCache/` 下的 `com.apple.springboard-ContentCache_*`、`com.apple.springboard-LegibilityCache_*`（及 `PosterLegibilityKit-*`）并注销（详见第三节坑 4） |
+| 改完 `SFUI.ttf` 后状态栏电池百分比数字仍为系统默认 | iOS 27 状态栏电池数字使用独立的 `UIKitCore.framework/SFProRoundedStatusBar.ttf` | 用网页工具「电池换芯」页或 `scripts/patch_statusbar_battery.py` 生成后，在 Lara「自定义覆盖」填入 `/System/Library/PrivateFrameworks/UIKitCore.framework/SFProRoundedStatusBar.ttf` 并注销 |
 
 ---
 
-## 八、常用在线转换工具汇总
+## 九、常用在线转换工具汇总
 
 | 用途 | 在线工具 | 实测备注 |
 |---|---|---|
@@ -215,7 +247,7 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 
 ---
 
-## 九、两种导入方式、iOS 路径与 Lara 入口速查
+## 十、两种导入方式、iOS 路径与 Lara 入口速查
 
 ### 1. 两种导入工具对比
 
@@ -234,7 +266,11 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
     ```text
     /System/Library/PrivateFrameworks/FontServices.framework/CorePrivate/PingFangUI.ttc
     ```
-  * *(区分提醒：上面三个是手机端 **iOS** 的目标路径；在 **macOS** 电脑上提取原版母版时，位置是 `/System/Library/Fonts/ADTNumeric.ttc` 和 `/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc`，别搞混。)*
+  * **状态栏电池路径**：
+    ```text
+    /System/Library/PrivateFrameworks/UIKitCore.framework/SFProRoundedStatusBar.ttf
+    ```
+  * *(区分提醒：上面四个是手机端 **iOS** 的目标路径；在 **macOS** 电脑上提取原版母版时，锁屏和中文位于 `/System/Library/Fonts/ADTNumeric.ttc` 和 `/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc`，电池母版位于 Xcode iOS 27 Simulator 运行时镜像内或由手机端 Lara 文件管理器导出，别搞混。)*
 
 ### 2. Lara 菜单入口速查
 
@@ -242,8 +278,8 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 
 | 步骤 | Lara 菜单位置 | 对应文件 / 动作 |
 |---|---|---|
-| 1 | **调整 → 系统 → 自定义覆盖** | 分别填入上面三个路径，依次导入锁屏 **`ADTNumeric.ttc`**、英数 **`SFUI.ttf`** 与中文全局 **`PingFangUI.ttc`** |
-| 2 | **内置文件管理器**（仅在多次换中文包后主屏残留旧字体时需要） | 需先完成 SBX 沙盒逃逸，进入 `/var/mobile/Library/Caches/MappedImageCache/`，只删除 `com.apple.springboard-ContentCache_*`、`com.apple.springboard-LegibilityCache_*`（及 `PosterLegibilityKit-*`） |
+| 1 | **调整 → 系统 → 自定义覆盖** | 分别填入上面四个路径，依次导入锁屏 **`ADTNumeric.ttc`**、英数 **`SFUI.ttf`**、中文全局 **`PingFangUI.ttc`** 与状态栏电池 **`SFProRoundedStatusBar.ttf`** |
+| 2 | **内置文件管理器**（导出电池母版 / 清理主屏残留旧中文缓存） | 需先完成 SBX 沙盒逃逸：导出原版电池母版可前往 `/System/Library/PrivateFrameworks/UIKitCore.framework/SFProRoundedStatusBar.ttf`；清理主屏旧中文缓存前往 `/var/mobile/Library/Caches/MappedImageCache/`，只删除 `com.apple.springboard-ContentCache_*`、`com.apple.springboard-LegibilityCache_*`（及 `PosterLegibilityKit-*`） |
 | 3 | 回到首页 **「操作 → 注销设备」** | 刷新桌面与系统界面，使字体生效 |
 
 > [!TIP]
@@ -256,7 +292,7 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 
 ---
 
-## 十、仓库脚本一览（零第三方依赖）
+## 十一、仓库脚本一览（零第三方依赖）
 
 全部仅依赖 macOS 自带 `python3` 和 `swift`：
 
@@ -265,7 +301,8 @@ iOS 的界面文字由 **3 个彼此独立的系统字体文件** 负责，缺�
 - [`scripts/patch_cff_punct.py`](scripts/patch_cff_punct.py) — `CFF` 版 `PingFangUI.ttc` 直改标点位置与字宽（绕开 iOS 忽略 `GPOS kern`）
 - [`scripts/otf_subset_to_ttf.swift`](scripts/otf_subset_to_ttf.swift) — 从 `.otf` 抽纯英数符号真转为 `~50 KB` 的 `SFUI.ttf`
 - [`scripts/patch_adtnumeric.py`](scripts/patch_adtnumeric.py) — 在苹果原版 `ADTNumeric.ttc` 上安全替换 `0–9` 和 `:`（含 `gvar` 清理与 `maxp` 修正）
+- [`scripts/patch_statusbar_battery.py`](scripts/patch_statusbar_battery.py) — 在苹果原版 `SFProRoundedStatusBar.ttf` 上安全替换 `0–9` 和 `+`（含 `gvar` 清理与 `maxp` 修正）
 
 > [!TIP]
 > 以后想一键换全新一套字体，按这个固定顺序走就行：
-> **① 挑好 `UPM=1000` 全字库源字体 → ② `ifont.sign.lc` 转 `PingFangUI.ttc` → ③ 跑 `scripts/patch_cff_punct.py`（用 `mid` 档） → ④ 跑 `scripts/otf_subset_to_ttf.swift` 出 `SFUI.ttf` → ⑤ 跑 `scripts/patch_adtnumeric.py` 出 `ADTNumeric.ttc` → ⑥ 三个文件放同一文件夹一起导入注销。**
+> **① 挑好 `UPM=1000` 全字库源字体 → ② `ifont.sign.lc` 转 `PingFangUI.ttc` → ③ 跑 `scripts/patch_cff_punct.py`（用 `mid` 档） → ④ 跑 `scripts/otf_subset_to_ttf.swift` 出 `SFUI.ttf` → ⑤ 跑 `scripts/patch_adtnumeric.py` 出 `ADTNumeric.ttc` → ⑥ 跑 `scripts/patch_statusbar_battery.py` 出 `SFProRoundedStatusBar.ttf` → ⑦ 在 Lara「自定义覆盖」填入四个对应路径依次导入并注销。**

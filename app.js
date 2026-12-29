@@ -245,4 +245,76 @@
   $('adt-dl').addEventListener('click', () => {
     if (adtOut) triggerDownload(adtOut, 'ADTNumeric.ttc');
   });
+
+  // ================= Tab 4: SFProRoundedStatusBar.ttf =================
+  let batAppleBytes = null, batSfuiBytes = null, batOut = null;
+
+  function updateBatReady() {
+    $('bat-run').disabled = !(batAppleBytes && batSfuiBytes);
+  }
+
+  $('bat-apple-file').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    batOut = null;
+    $('bat-dl').style.display = 'none';
+    $('bat-apple-name').textContent = `${f.name}（${fmtSize(f.size)}）`;
+    $('bat-apple-pick').classList.add('has-file');
+    try {
+      batAppleBytes = await readFileBytes(f);
+      assertFontMagic(batAppleBytes, 'ttf');
+      const info = window.StatusBarTool.inspectStatusBar(batAppleBytes);
+      $('bat-meta').className = 'meta show';
+      $('bat-meta').innerHTML =
+        `表数：<b>${info.numTables}</b> · 字形：<b>${info.numGlyphs}</b> · UPM：<b>${info.upm}</b><br>` +
+        `fvar：<b>${info.hasFvar ? '有' : '无'}</b> · gvar：<b>${info.hasGvar ? '有' : '无'}</b>` +
+        (info.looksValid ? ' · <b>结构正常 ✓</b>' : ' · <b style="color:#c0392b">可能不是苹果原版母版</b>');
+      $('bat-log').className = 'log';
+    } catch (err) {
+      batAppleBytes = null;
+      showLog($('bat-log'), '读取母版失败：' + (err.message || err), true);
+    }
+    updateBatReady();
+  });
+
+  $('bat-sfui-file').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    batOut = null;
+    $('bat-dl').style.display = 'none';
+    $('bat-sfui-name').textContent = `${f.name}（${fmtSize(f.size)}）`;
+    $('bat-sfui-pick').classList.add('has-file');
+    try {
+      batSfuiBytes = await readFileBytes(f);
+      assertFontMagic(batSfuiBytes, 'ttf');
+      $('bat-log').className = 'log';
+    } catch (err) {
+      batSfuiBytes = null;
+      showLog($('bat-log'), '读取 SFUI.ttf 失败：' + (err.message || err), true);
+    }
+    updateBatReady();
+  });
+
+  $('bat-run').addEventListener('click', () => {
+    if (!batAppleBytes || !batSfuiBytes) return;
+    $('bat-run').disabled = true;
+    $('bat-run').textContent = '换芯中…';
+    setTimeout(() => {
+      try {
+        const res = window.StatusBarTool.patchStatusBar(batAppleBytes, batSfuiBytes);
+        batOut = res.bytes;
+        showLog($('bat-log'), res.logs, !res.checksumOk);
+        $('bat-dl').style.display = 'block';
+      } catch (err) {
+        showLog($('bat-log'), '处理失败：' + (err.message || err), true);
+      } finally {
+        $('bat-run').disabled = false;
+        $('bat-run').textContent = '生成 SFProRoundedStatusBar.ttf';
+      }
+    }, 30);
+  });
+
+  $('bat-dl').addEventListener('click', () => {
+    if (batOut) triggerDownload(batOut, 'SFProRoundedStatusBar.ttf');
+  });
 })();

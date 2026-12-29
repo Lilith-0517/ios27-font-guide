@@ -14,9 +14,10 @@
   </header>
 
   <div class="tabs" role="tablist">
-    <button class="tab active" data-tab="pf">中文修正<small>PingFangUI.ttc</small></button>
+    <button class="tab active" data-tab="pf">中文修正<small>PingFangUI</small></button>
     <button class="tab" data-tab="sfui">英数生成<small>SFUI.ttf</small></button>
-    <button class="tab" data-tab="adt">锁屏换芯<small>ADTNumeric.ttc</small></button>
+    <button class="tab" data-tab="adt">锁屏换芯<small>ADTNumeric</small></button>
+    <button class="tab" data-tab="bat">电池换芯<small>StatusBar</small></button>
   </div>
 
   <!-- Tab 1: PingFangUI.ttc -->
@@ -102,6 +103,33 @@
     </div>
   </section>
 
+  <!-- Tab 4: SFProRoundedStatusBar.ttf -->
+  <section class="panel" id="panel-bat">
+    <div class="notice">
+      <strong>免责声明与版权提示：</strong>为避免侵权，本站<strong>不提供也不托管</strong>任何苹果原版系统字体文件。制作状态栏电池字体需<strong>自备苹果原版 <code>SFProRoundedStatusBar.ttf</code> 母版</strong>（可在 Lara 完成 SBX 沙盒逃逸后，用内置文件管理器从 <code>/System/Library/PrivateFrameworks/UIKitCore.framework/SFProRoundedStatusBar.ttf</code> 导出留存一份长期复用）。
+    </div>
+    <div class="card">
+      <h2>状态栏电池字体微创换芯</h2>
+      <p class="hint" style="margin-bottom:10px">保留原版 23 张系统表与 <code>5G UC/UW</code> 等全部非数字字形，仅替换 <code>0–9</code> 与 <code>+</code>（并清空对应 <code>gvar</code> 偏移），生成后在 Lara「自定义覆盖」填 <code>/System/Library/PrivateFrameworks/UIKitCore.framework/SFProRoundedStatusBar.ttf</code>。</p>
+      <label class="picker" id="bat-apple-pick">
+        <input type="file" id="bat-apple-file">
+        <div class="p-title">① 选择苹果原版 SFProRoundedStatusBar.ttf 母版</div>
+        <div class="p-sub" id="bat-apple-name">真 TrueType 格式，UPM=2048，含 fvar/gvar 可变表</div>
+      </label>
+      <div class="meta" id="bat-meta"></div>
+
+      <label class="picker" id="bat-sfui-pick">
+        <input type="file" id="bat-sfui-file">
+        <div class="p-title">② 选择上一步生成的 SFUI.ttf</div>
+        <div class="p-sub" id="bat-sfui-name">真 TrueType 格式，UPM=2048</div>
+      </label>
+
+      <button class="btn" id="bat-run" disabled>生成 SFProRoundedStatusBar.ttf</button>
+      <button class="btn btn-secondary" id="bat-dl" style="display:none">下载 SFProRoundedStatusBar.ttf</button>
+      <div class="log" id="bat-log"></div>
+    </div>
+  </section>
+
   <div class="card">
     <h2>配套链接</h2>
     <div class="links">
@@ -120,8 +148,9 @@
 <script src="lib/opentype.min.js"></script>
 <script src="lib/bin.js"></script>
 <script src="lib/pingfang.js"></script>
-<script src="lib/sfui.js?v=4"></script>
-<script src="lib/adtnumeric.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="lib/sfui.js?v=5"></script>
+<script src="lib/adtnumeric.js?v=5"></script>
+<script src="lib/statusbar.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

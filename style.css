@@ -45,18 +45,18 @@ header h1 .dot { width: 3px; height: 18px; background: var(--accent); border-rad
 header p { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
 
 .tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   background: var(--pill); padding: 4px; border-radius: 12px; gap: 4px;
   margin-bottom: 14px;
 }
 .tab {
   border: 0; background: transparent; color: var(--ink-2);
-  font-size: 13px; font-weight: 600; padding: 9px 4px; border-radius: 9px;
+  font-size: 12.5px; font-weight: 600; padding: 9px 2px; border-radius: 9px;
   cursor: pointer; transition: background 0.18s, color 0.18s;
   font-family: inherit;
 }
 .tab.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-.tab small { display: block; font-size: 10px; font-weight: 500; opacity: 0.72; margin-top: 1px; }
+.tab small { display: block; font-size: 9.5px; font-weight: 500; opacity: 0.72; margin-top: 1px; }
 
 .panel { display: none; }
 .panel.active { display: block; }
